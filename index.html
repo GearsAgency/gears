@@ -199,6 +199,11 @@ $('brief').onsubmit=async e=>{
  continue
  }finally{clearTimeout(timer)}
  if(result?.ok!==true)throw Error()
+ const mirror=new URLSearchParams(params)
+ mirror.set('Campaign',(new URLSearchParams(location.search).get('utm_campaign')||'').slice(0,150))
+ const syncBrief=()=>fetch('https://gears-os-production.up.railway.app/api/agency-form',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:mirror,keepalive:true}).then(r=>{if(!r.ok)throw Error()})
+ syncBrief().catch(()=>setTimeout(()=>syncBrief().catch(()=>console.warn('CRM sync pending')),2000))
+
  break
  }
  previous=''
